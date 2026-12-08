@@ -6,7 +6,10 @@ WEIGHTS_DIR = BASE_DIR / "models" / "weights"
 
 # Model paths
 FRUIT_MODEL_PATH = WEIGHTS_DIR / "fruit_model.keras"
-ORANGE_CONDITION_MODEL_PATH = WEIGHTS_DIR / "orange_condition_model.keras"
+
+# Updated orange model
+ORANGE_CONDITION_MODEL_PATH = WEIGHTS_DIR / "orange_ripeness_model.keras"
+
 AVOCADO_CONDITION_MODEL_PATH = WEIGHTS_DIR / "avocado_condition_model.keras"
 WATERMELON_CONDITION_MODEL_PATH = WEIGHTS_DIR / "watermelon_condition_model.keras"
 

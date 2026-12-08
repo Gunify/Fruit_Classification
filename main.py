@@ -8,9 +8,6 @@ from config import (
     ORANGE_CONDITION_MODEL_PATH,
     AVOCADO_CONDITION_MODEL_PATH,
     WATERMELON_CONDITION_MODEL_PATH,
-    ORANGE_CONDITION_CLASSES,
-    AVOCADO_CONDITION_CLASSES,
-    WATERMELON_CONDITION_CLASSES,
 )
 
 from functions.image_processing import (
@@ -28,9 +25,6 @@ from functions.recommendation import (
 )
 
 
-BASE_DIR = Path(__file__).resolve().parent
-
-
 def load_required_model(model_path):
     if not model_path.is_file():
         raise FileNotFoundError(
@@ -43,7 +37,7 @@ def load_required_model(model_path):
 def main(image_path: str) -> dict:
     """Menjalankan seluruh proses pemeriksaan buah."""
 
-    # Memuat dan memvalidasi gambar
+    # 1. Memuat dan memvalidasi gambar
     image = load_image(image_path)
 
     if image is None or not validate_image(image):
@@ -53,9 +47,13 @@ def main(image_path: str) -> dict:
 
     processed_image = preprocess_image(image)
 
-    # Model 1: Identifikasi jenis buah
+    # 2. Identifikasi jenis buah
     fruit_model = load_required_model(FRUIT_MODEL_PATH)
-    fruit_result = identify_fruit(processed_image, fruit_model)
+
+    fruit_result = identify_fruit(
+        processed_image,
+        fruit_model
+    )
 
     if not fruit_result["success"]:
         decision = make_decision("unknown", "unknown")
@@ -72,39 +70,54 @@ def main(image_path: str) -> dict:
 
     fruit = fruit_result["fruit"]
 
-    # Memilih model kondisi berdasarkan jenis buah
-    if fruit == "orange":
-        condition_model_path = ORANGE_CONDITION_MODEL_PATH
-        condition_classes = ORANGE_CONDITION_CLASSES
+    # 3. Memilih model kondisi berdasarkan jenis buah
+    condition_models = {
+        "orange": (
+            ORANGE_CONDITION_MODEL_PATH,
+            ["busuk", "matang", "tidak_matang"],
+        ),
+        "avocado": (
+            AVOCADO_CONDITION_MODEL_PATH,
+            ["busuk", "matang"],
+        ),
+        "watermelon": (
+            WATERMELON_CONDITION_MODEL_PATH,
+            ["matang", "tidak_matang"],
+        ),
+    }
 
-    elif fruit == "avocado":
-        condition_model_path = AVOCADO_CONDITION_MODEL_PATH
-        condition_classes = AVOCADO_CONDITION_CLASSES
-
-    elif fruit == "watermelon":
-        condition_model_path = WATERMELON_CONDITION_MODEL_PATH
-        condition_classes = WATERMELON_CONDITION_CLASSES
-
-    else:
+    if fruit not in condition_models:
         raise ValueError(
             f"Jenis buah tidak didukung: {fruit}"
         )
 
-    # Memuat dan menjalankan model kondisi buah
-    condition_model = load_required_model(condition_model_path)
+    condition_model_path, condition_classes = condition_models[fruit]
 
+    # 4. Memuat model kondisi buah
+    condition_model = load_required_model(
+        condition_model_path
+    )
+
+    # 5. Klasifikasi kondisi buah
     condition_result = classify_freshness(
         processed_image,
         condition_model,
         condition_classes,
     )
 
-    condition = condition_result["condition"]
+    # 6. Menangani prediksi dengan keyakinan rendah
+    if not condition_result["success"]:
+        condition = "unknown"
+    else:
+        condition = condition_result["condition"]
 
-    # Menentukan keputusan berdasarkan hasil klasifikasi
-    decision = make_decision(fruit, condition)
+    # 7. Menentukan keputusan
+    decision = make_decision(
+        fruit,
+        condition
+    )
 
-    # Menghasilkan rekomendasi akhir
+    # 8. Menghasilkan rekomendasi
     result = generate_recommendation(
         fruit=fruit,
         condition=condition,
@@ -114,6 +127,7 @@ def main(image_path: str) -> dict:
     )
 
     display_result(result)
+
     return result
 
 
@@ -128,4 +142,5 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
+
     main(args.image)
