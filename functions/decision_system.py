@@ -6,6 +6,13 @@ def make_decision(fruit: str, condition: str) -> dict:
     Visual classification cannot establish food safety.
     """
 
+    condition = {
+        "fresh": "matang",
+        "ripe": "matang",
+        "unripe": "tidak_matang",
+        "rotten": "busuk",
+    }.get(condition, condition)
+
     if fruit not in {"avocado", "orange", "watermelon"}:
         return {
             "decision": "manual_review",
@@ -16,6 +23,12 @@ def make_decision(fruit: str, condition: str) -> dict:
         return {
             "decision": "manual_review",
             "message": "Condition prediction is uncertain. Request manual inspection."
+        }
+
+    if condition == "overripe":
+        return {
+            "decision": "inspect",
+            "message": "Overripe fruit requires manual inspection before sale or consumption.",
         }
 
     if condition == "busuk":

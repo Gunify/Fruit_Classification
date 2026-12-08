@@ -2,9 +2,12 @@
 from pathlib import Path
 import argparse
 import keras
+from ultralytics import YOLO
 
 from config import (
     FRUIT_MODEL_PATH,
+    FRUIT_CROP_MODEL_PATH,
+    FRUIT_DETECTOR_PATH,
     ORANGE_CONDITION_MODEL_PATH,
     AVOCADO_CONDITION_MODEL_PATH,
     WATERMELON_CONDITION_MODEL_PATH,
@@ -16,7 +19,7 @@ from functions.image_processing import (
     preprocess_image,
 )
 
-from functions.fruit_identification import identify_fruit
+from functions.fruit_identification import identify_fruit, detect_primary_fruit
 from functions.freshness_classification import classify_freshness
 from functions.decision_system import make_decision
 from functions.recommendation import (
@@ -45,10 +48,15 @@ def main(image_path: str) -> dict:
             f"Gambar tidak dapat dibaca atau tidak valid: {image_path}"
         )
 
-    processed_image = preprocess_image(image)
+    # Use a detector to isolate a fruit in ordinary camera framing. The
+    # original classifier remains the fallback for images with no box.
+    detector = YOLO(str(FRUIT_DETECTOR_PATH))
+    fruit_crop = detect_primary_fruit(image, detector)
+    inference_image = fruit_crop or image
+    processed_image = preprocess_image(inference_image)
 
-    # 2. Identifikasi jenis buah
-    fruit_model = load_required_model(FRUIT_MODEL_PATH)
+    # This model was fine-tuned on both camera crops and full-frame orange photos.
+    fruit_model = load_required_model(FRUIT_CROP_MODEL_PATH)
 
     fruit_result = identify_fruit(
         processed_image,

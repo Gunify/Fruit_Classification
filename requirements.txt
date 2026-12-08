@@ -3,3 +3,4 @@ keras>=3.0
 numpy
 Pillow
 scikit-learn
+ultralytics>=8.3

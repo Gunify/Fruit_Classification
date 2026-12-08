@@ -1,19 +1,10 @@
 # Fruit Classification
 
-A starter Python project for visual fruit identification and freshness classification.
+This project identifies **orange, avocado, and watermelon** in a photo, estimates visible condition, and produces a handling recommendation. It detects a fruit region first when possible, then classifies the crop. The trained crop and full-frame model supports camera photos when the detector does not find a box.
 
-## What is included
+## Setup
 
-- Model 1: identifies watermelon, avocado, or orange.
-- Model 2: classifies visual condition as fresh, overripe, or rotten.
-- IF-ELSE decision logic produces a sale / inspect / reject recommendation.
-- Image loading and preprocessing.
-- Starter MobileNetV2 transfer-learning training scripts.
-- A small unit test suite for decision logic.
-
-**This is a project scaffold, not a trained or production-ready AI.** The model weight files and datasets are not included. Predictions will not work until you prepare datasets and train both models.
-
-## Setup (Windows PowerShell)
+From the project root in PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -22,71 +13,40 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, you can run the environment's Python directly:
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
+## Run a photo
 
-## Dataset layouts
-
-Fruit recognition:
-```text
-dataset/processed/fruit_recognition/
-├── train/
-│   ├── avocado/
-│   ├── orange/
-│   └── watermelon/
-└── validation/
-    ├── avocado/
-    ├── orange/
-    └── watermelon/
-```
-
-Freshness classification (one shared model):
-```text
-dataset/processed/freshness/
-├── train/
-│   ├── fresh/
-│   ├── overripe/
-│   └── rotten/
-└── validation/
-    ├── fresh/
-    ├── overripe/
-    └── rotten/
-```
-
-The freshness folders must include balanced, varied images from **all three fruit types**. Keep a separate test set for final evaluation; do not use test images during training or tuning.
-
-The scripts use alphabetical folder ordering. Confirm that the printed class order matches `FRUIT_CLASSES` and `FRESHNESS_CLASSES` in `config.py`. If not, update the class lists to match before using predictions.
-
-## Train the models
-
-From the project root:
-```powershell
-python -m training.train_fruit_model
-python -m training.train_freshness_model
-```
-
-The trained files are saved in `models/weights/`.
-
-## Run an image
-
-After both models have been trained:
 ```powershell
 python main.py path\to\fruit_photo.jpg
 ```
 
-## Run tests
+The required trained models are in `models/weights/`. The detector can select one of the three supported fruits from a scene; the classifier reports the most likely fruit. The condition models are fruit-specific. Fruit categories outside those three are not supported.
+
+Run the decision-logic checks with:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-## Important limitations
+## Improve fruit recognition with the supplied camera data
 
-- This system estimates **visible appearance**, not food safety. A photo cannot reliably reveal internal decay, smell, texture, or pathogens.
-- An overripe prediction must lead to inspection, not an automatic assumption that the fruit is safe to process.
-- Collect images under varied lighting, backgrounds, camera angles, and stages of ripeness.
-- Split data by physical fruit/source where possible to reduce near-duplicate leakage between training and test sets.
-- The starter training scripts freeze the MobileNetV2 feature extractor. Fine-tuning can be added after the baseline works.
-- For real selling decisions, define quality standards and use human inspection alongside the model.
+The checked-in fruit model was fine-tuned from the original classifier using both full-frame orange photos and annotated fruit crops. Recreate the candidate with:
+
+```powershell
+python -m training.fine_tune_fruit_model
+```
+
+The training script uses the classification and orange-ripeness **training/validation** splits and the fruit-detection **train/valid** splits. It does not use the fruit-detection test split. It saves a candidate to `models/weights/fruit_model_candidate.keras`; compare its validation results before copying it to `fruit_crop_model.keras`.
+
+## What the current evaluation shows
+
+- Fruit recognition on the original held-out validation set: **100% (471 images)**.
+- Orange visual condition on the separate held-out test set: **99.6% (246 images)**.
+- Fruit type on annotated crops from the separate fruit-detection test set: **100% (52 fruit boxes)** after fine-tuning; the previous model scored **63.5%** on the same crops.
+- Orange identification on full-frame orange test photos: **98.4% (246 images)** after adding full-frame orange training examples; the previous model scored **60.6%**.
+- The object detector scored **76.0% mAP@0.5** on its 18-image test set, so it can still miss fruits or place imperfect boxes.
+
+These test sets are small and come from a limited number of sources. Accuracy on arbitrary phone photos may differ, especially with multiple fruits, unusual lighting, occlusion, or fruit types outside the supported classes.
+
+## Condition and safety limits
+
+The condition result describes visible appearance only. A photo cannot detect internal decay, smell, texture, or pathogens. Treat uncertain results as requiring manual inspection, and do not use a visual prediction alone to decide whether food is safe.
