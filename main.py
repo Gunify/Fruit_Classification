@@ -33,23 +33,27 @@ BASE_DIR = Path(__file__).resolve().parent
 
 def load_required_model(model_path):
     if not model_path.is_file():
-        raise FileNotFoundError(f"Model not found: {model_path}")
+        raise FileNotFoundError(
+            f"Model tidak ditemukan: {model_path}"
+        )
 
     return keras.models.load_model(model_path)
 
 
 def main(image_path: str) -> dict:
-    """Run the complete fruit assessment pipeline."""
+    """Menjalankan seluruh proses pemeriksaan buah."""
 
-    # Load and validate image
+    # Memuat dan memvalidasi gambar
     image = load_image(image_path)
 
     if image is None or not validate_image(image):
-        raise ValueError(f"Could not load a valid image: {image_path}")
+        raise ValueError(
+            f"Gambar tidak dapat dibaca atau tidak valid: {image_path}"
+        )
 
     processed_image = preprocess_image(image)
 
-    # Model 1: identify fruit
+    # Model 1: Identifikasi jenis buah
     fruit_model = load_required_model(FRUIT_MODEL_PATH)
     fruit_result = identify_fruit(processed_image, fruit_model)
 
@@ -68,7 +72,7 @@ def main(image_path: str) -> dict:
 
     fruit = fruit_result["fruit"]
 
-    # Select the correct condition model
+    # Memilih model kondisi berdasarkan jenis buah
     if fruit == "orange":
         condition_model_path = ORANGE_CONDITION_MODEL_PATH
         condition_classes = ORANGE_CONDITION_CLASSES
@@ -82,9 +86,11 @@ def main(image_path: str) -> dict:
         condition_classes = WATERMELON_CONDITION_CLASSES
 
     else:
-        raise ValueError(f"Unsupported fruit: {fruit}")
+        raise ValueError(
+            f"Jenis buah tidak didukung: {fruit}"
+        )
 
-    # Load and run the selected condition model
+    # Memuat dan menjalankan model kondisi buah
     condition_model = load_required_model(condition_model_path)
 
     condition_result = classify_freshness(
@@ -95,10 +101,10 @@ def main(image_path: str) -> dict:
 
     condition = condition_result["condition"]
 
-    # Generate decision
+    # Menentukan keputusan berdasarkan hasil klasifikasi
     decision = make_decision(fruit, condition)
 
-    # Generate final result
+    # Menghasilkan rekomendasi akhir
     result = generate_recommendation(
         fruit=fruit,
         condition=condition,
@@ -113,12 +119,12 @@ def main(image_path: str) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Fruit visual quality assessment"
+        description="Sistem Pemeriksaan Kualitas Buah"
     )
 
     parser.add_argument(
         "image",
-        help="Path to a fruit image",
+        help="Lokasi file gambar buah yang ingin diperiksa",
     )
 
     args = parser.parse_args()

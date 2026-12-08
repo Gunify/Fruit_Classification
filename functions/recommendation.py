@@ -1,41 +1,106 @@
 
 def generate_recommendation(
-    fruit: str,
-    condition: str,
-    decision: dict,
-    fruit_confidence=None,
+    fruit,
+    condition,
+    decision,
+    fruit_confidence=0,
     condition_confidence=None,
-) -> dict:
+):
+    fruit_names = {
+        "avocado": "Alpukat",
+        "orange": "Jeruk",
+        "watermelon": "Semangka",
+        "unknown": "Tidak diketahui",
+    }
+
+    condition_names = {
+        "matang": "Matang",
+        "tidak_matang": "Belum matang",
+        "busuk": "Busuk",
+        "unknown": "Tidak diketahui",
+    }
+
+    decision_names = {
+        "sell": "Layak dijual",
+        "hold": "Simpan sementara",
+        "reject": "Tidak layak dijual",
+        "manual_review": "Perlu pemeriksaan manual",
+    }
+
+    # Terjemahan pesan keputusan
+    message_translations = {
+        "Fruit not confidently identified. Request manual inspection.":
+            "Jenis buah tidak dapat diidentifikasi dengan yakin. "
+            "Silakan lakukan pemeriksaan manual.",
+
+        "Condition prediction is uncertain. Request manual inspection.":
+            "Prediksi kondisi buah tidak meyakinkan. "
+            "Silakan lakukan pemeriksaan manual.",
+
+        "Reject from sale. Do not consume based on this visual assessment.":
+            "Jangan dijual atau dikonsumsi hanya berdasarkan hasil pemeriksaan visual ini.",
+
+        "Visually classified as ripe. Perform normal quality and safety checks before sale.":
+            "Buah teridentifikasi matang secara visual. "
+            "Lakukan pemeriksaan kualitas dan keamanan sebelum dijual.",
+
+        "Hold for further ripening and inspect again before sale.":
+            "Simpan sementara untuk proses pematangan lebih lanjut. "
+            "Lakukan pemeriksaan ulang sebelum dijual.",
+
+        "Visually classified as unripe. Hold for manual assessment; watermelons generally do not ripen significantly after harvest.":
+            "Semangka teridentifikasi belum matang secara visual. "
+            "Lakukan pemeriksaan manual karena semangka umumnya tidak mengalami pematangan signifikan setelah dipanen.",
+
+        "This condition is not supported by the avocado model.":
+            "Kondisi ini tidak didukung oleh model klasifikasi alpukat.",
+
+        "Unrecognized condition. Request manual inspection.":
+            "Kondisi buah tidak dikenali. Silakan lakukan pemeriksaan manual.",
+    }
+
+    if isinstance(decision, dict):
+        decision_code = decision.get("decision", "manual_review")
+        original_message = decision.get("message", "")
+    else:
+        decision_code = decision
+        original_message = ""
+
+    translated_message = message_translations.get(
+        original_message,
+        "Silakan lakukan pemeriksaan manual."
+    )
 
     return {
-        "fruit": fruit,
-        "condition": condition,
-        "decision": decision["decision"],
-        "message": decision["message"],
+        "fruit": fruit_names.get(fruit, fruit),
+        "condition": condition_names.get(condition, condition),
+        "decision": decision_names.get(
+            decision_code,
+            "Perlu pemeriksaan manual"
+        ),
+        "message": translated_message,
         "fruit_confidence": fruit_confidence,
         "condition_confidence": condition_confidence,
     }
 
 
-def display_result(result: dict) -> None:
-    print("\n========== FRUIT ASSESSMENT ==========")
+def display_result(result):
+    print("\n" + "=" * 45)
+    print("          HASIL PEMERIKSAAN BUAH")
+    print("=" * 45)
 
-    print(f"Fruit: {result['fruit']}")
-    print(f"Visual condition: {result['condition']}")
-    print(f"Decision: {result['decision']}")
-    print(f"Recommendation: {result['message']}")
+    print(f"Jenis Buah         : {result['fruit']}")
+    print(f"Kondisi Buah       : {result['condition']}")
+    print(f"Keyakinan Jenis    : {result['fruit_confidence']:.2%}")
 
-    if result.get("fruit_confidence") is not None:
+    if result["condition_confidence"] is not None:
         print(
-            f"Fruit confidence: "
-            f"{result['fruit_confidence']:.1%}"
+            f"Keyakinan Kondisi  : "
+            f"{result['condition_confidence']:.2%}"
         )
 
-    if result.get("condition_confidence") is not None:
-        print(
-            f"Condition confidence: "
-            f"{result['condition_confidence']:.1%}"
-        )
+    print("-" * 45)
+    print(f"Rekomendasi        : {result['decision']}")
+    print(f"Keterangan         : {result['message']}")
 
-    print("Note: Visual classification is not a food-safety guarantee.")
-    print("=====================================\n")
+    print("=" * 45 + "\n")
