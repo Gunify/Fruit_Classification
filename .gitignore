@@ -1,14 +1,97 @@
+
+# ==========================================
+# PYTHON
+# ==========================================
+
 __pycache__/
 *.py[cod]
+*$py.class
+
+# Virtual environments
 .venv/
 venv/
+env/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# ==========================================
+# SECRETS AND ENVIRONMENT VARIABLES
+# ==========================================
+
 .env
+.env.*
+!.env.example
+
+# ==========================================
+# IDE AND EDITORS
+# ==========================================
+
+.vscode/
+.idea/
+*.sublime-workspace
+
+# ==========================================
+# JUPYTER
+# ==========================================
+
 .ipynb_checkpoints/
+
+# ==========================================
+# DOWNLOADED ROBOFLOW DATASETS
+# ==========================================
+
+Fruits-1/
+Avocado-detect-1/
+Watermelon-Ripe-SemiRipe-Unripe-6/
+jeruk-1/
+
+# ==========================================
+# PROCESSED DATASETS
+# ==========================================
+
 dataset/raw/*
-dataset/processed/*
 !dataset/raw/.gitkeep
+
+dataset/processed/*
 !dataset/processed/.gitkeep
-models/weights/*.keras
+
+# ==========================================
+# MODEL WEIGHTS
+# ==========================================
+
+# .keras models are intentionally included using Git LFS.
+# Do not ignore *.keras files.
+
+# ==========================================
+# RESULTS AND EVALUATION OUTPUTS
+# ==========================================
+
 results/*
+!results/predictions/
+!results/evaluation/
+
+results/predictions/*
+results/evaluation/*
+
 !results/predictions/.gitkeep
 !results/evaluation/.gitkeep
+
+# ==========================================
+# LOGS AND TEMPORARY FILES
+# ==========================================
+
+*.log
+*.tmp
+*.temp
+*.bak
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini

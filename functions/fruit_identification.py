@@ -1,13 +1,24 @@
-from models.fruit_model import predict_fruit
-from config import FRUIT_CONFIDENCE_THRESHOLD, FRUIT_CLASSES
+
+import numpy as np
+
+from config import FRUIT_CLASSES, FRUIT_CONFIDENCE_THRESHOLD
+
 
 def identify_fruit(image_batch, model):
-    prediction = predict_fruit(image_batch, model)
-    fruit = prediction["class"]
-    confidence = prediction["confidence"]
-    valid = fruit in FRUIT_CLASSES and confidence >= FRUIT_CONFIDENCE_THRESHOLD
+    predictions = model.predict(image_batch, verbose=0)[0]
+
+    predicted_index = int(np.argmax(predictions))
+    fruit = FRUIT_CLASSES[predicted_index]
+    confidence = float(predictions[predicted_index])
+
+    valid = confidence >= FRUIT_CONFIDENCE_THRESHOLD
+
     return {
         "success": valid,
         "fruit": fruit if valid else "unknown",
-        "confidence": confidence
+        "confidence": confidence,
+        "probabilities": {
+            name: float(probability)
+            for name, probability in zip(FRUIT_CLASSES, predictions)
+        }
     }

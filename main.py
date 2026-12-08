@@ -1,64 +1,125 @@
+
 from pathlib import Path
-from functions.image_processing import load_image, validate_image, preprocess_image
+import argparse
+import keras
+
+from config import (
+    FRUIT_MODEL_PATH,
+    ORANGE_CONDITION_MODEL_PATH,
+    AVOCADO_CONDITION_MODEL_PATH,
+    WATERMELON_CONDITION_MODEL_PATH,
+    ORANGE_CONDITION_CLASSES,
+    AVOCADO_CONDITION_CLASSES,
+    WATERMELON_CONDITION_CLASSES,
+)
+
+from functions.image_processing import (
+    load_image,
+    validate_image,
+    preprocess_image,
+)
+
 from functions.fruit_identification import identify_fruit
 from functions.freshness_classification import classify_freshness
 from functions.decision_system import make_decision
-from functions.recommendation import generate_recommendation, display_result
-from models.fruit_model import load_fruit_model
-from models.freshness_model import load_freshness_model
+from functions.recommendation import (
+    generate_recommendation,
+    display_result,
+)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
+
+def load_required_model(model_path):
+    if not model_path.is_file():
+        raise FileNotFoundError(f"Model not found: {model_path}")
+
+    return keras.models.load_model(model_path)
+
+
 def main(image_path: str) -> dict:
-    """Run the complete fruit assessment pipeline on one image."""
+    """Run the complete fruit assessment pipeline."""
+
+    # Load and validate image
     image = load_image(image_path)
+
     if image is None or not validate_image(image):
         raise ValueError(f"Could not load a valid image: {image_path}")
 
-    # Load models once per application run. For a web app, move these
-    # calls to application startup and reuse the model objects.
-    fruit_model = load_fruit_model()
-    freshness_model = load_freshness_model()
-
     processed_image = preprocess_image(image)
 
+    # Model 1: identify fruit
+    fruit_model = load_required_model(FRUIT_MODEL_PATH)
     fruit_result = identify_fruit(processed_image, fruit_model)
+
     if not fruit_result["success"]:
+        decision = make_decision("unknown", "unknown")
+
         result = generate_recommendation(
-            fruit="unknown", condition="unknown",
-            decision=make_decision("unknown", "unknown"),
+            fruit="unknown",
+            condition="unknown",
+            decision=decision,
             fruit_confidence=fruit_result["confidence"],
-            freshness_confidence=None,
         )
+
         display_result(result)
         return result
 
-    freshness_result = classify_freshness(processed_image, freshness_model)
-    if not freshness_result["success"]:
-        result = generate_recommendation(
-            fruit=fruit_result["fruit"], condition="unknown",
-            decision=make_decision(fruit_result["fruit"], "unknown"),
-            fruit_confidence=fruit_result["confidence"],
-            freshness_confidence=freshness_result["confidence"],
-        )
-        display_result(result)
-        return result
+    fruit = fruit_result["fruit"]
 
-    decision = make_decision(fruit_result["fruit"], freshness_result["condition"])
+    # Select the correct condition model
+    if fruit == "orange":
+        condition_model_path = ORANGE_CONDITION_MODEL_PATH
+        condition_classes = ORANGE_CONDITION_CLASSES
+
+    elif fruit == "avocado":
+        condition_model_path = AVOCADO_CONDITION_MODEL_PATH
+        condition_classes = AVOCADO_CONDITION_CLASSES
+
+    elif fruit == "watermelon":
+        condition_model_path = WATERMELON_CONDITION_MODEL_PATH
+        condition_classes = WATERMELON_CONDITION_CLASSES
+
+    else:
+        raise ValueError(f"Unsupported fruit: {fruit}")
+
+    # Load and run the selected condition model
+    condition_model = load_required_model(condition_model_path)
+
+    condition_result = classify_freshness(
+        processed_image,
+        condition_model,
+        condition_classes,
+    )
+
+    condition = condition_result["condition"]
+
+    # Generate decision
+    decision = make_decision(fruit, condition)
+
+    # Generate final result
     result = generate_recommendation(
-        fruit=fruit_result["fruit"],
-        condition=freshness_result["condition"],
+        fruit=fruit,
+        condition=condition,
         decision=decision,
         fruit_confidence=fruit_result["confidence"],
-        freshness_confidence=freshness_result["confidence"],
+        condition_confidence=condition_result["confidence"],
     )
+
     display_result(result)
     return result
 
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description="Fruit visual quality assessment")
-    parser.add_argument("image", help="Path to a fruit image")
+    parser = argparse.ArgumentParser(
+        description="Fruit visual quality assessment"
+    )
+
+    parser.add_argument(
+        "image",
+        help="Path to a fruit image",
+    )
+
     args = parser.parse_args()
     main(args.image)
