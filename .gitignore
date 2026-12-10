@@ -47,6 +47,13 @@ Fruits-1/
 Avocado-detect-1/
 Watermelon-Ripe-SemiRipe-Unripe-6/
 jeruk-1/
+Orange-Ripeness-1/
+fruit-2/
+run/
+runs/
+/yolov8n.pt
+/test_random_camera_*.png
+models/weights/fruit_model_candidate.keras
 
 # ==========================================
 # PROCESSED DATASETS

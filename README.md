@@ -31,15 +31,27 @@ Run the decision-logic checks with:
 python -m unittest discover -s tests -v
 ```
 
-## Improve fruit recognition with the supplied camera data
+## Training
 
-The checked-in fruit model was fine-tuned from the original classifier using both full-frame orange photos and annotated fruit crops. Recreate the candidate with:
+The trained models needed to run the app are included in `models/weights/`. Dataset images and training runs are intentionally excluded from GitHub to keep downloads smaller. To train or fine-tune, download and prepare the source datasets into the `dataset/processed/` layout used by the training scripts.
+
+The fine-tuning script combines full-frame orange photos with annotated fruit crops. Run it with:
 
 ```powershell
 python -m training.fine_tune_fruit_model
 ```
 
-The training script uses the classification and orange-ripeness **training/validation** splits and the fruit-detection **train/valid** splits. It does not use the fruit-detection test split. It saves a candidate to `models/weights/fruit_model_candidate.keras`; compare its validation results before copying it to `fruit_crop_model.keras`.
+The script uses the classification and orange-ripeness **training/validation** splits and the fruit-detection **train/valid** splits. It does not use the fruit-detection test split. It saves a candidate to `models/weights/fruit_model_candidate.keras`; compare its validation results before copying it to `fruit_crop_model.keras`.
+
+## Dataset attribution
+
+The included trained weights were created using these datasets. Dataset files are not redistributed in this repository:
+
+- [Fruit](https://universe.roboflow.com/5307/fruit-qgltj), MIT License.
+- [Fruits](https://universe.roboflow.com/new-workspace-l2zmr/fruits-ma4dr), CC BY 4.0.
+- [Orange Ripeness](https://universe.roboflow.com/rafis-workspace-9tp3d/orange-ripeness), CC BY 4.0.
+- [Avocado Detect](https://universe.roboflow.com/yo-man-engm8/avocado-detect), Public Domain.
+- [Watermelon Ripe SemiRipe UnRipe](https://universe.roboflow.com/saysayroboflow/watermelon-ripe-semiripe-unripe), CC BY 4.0.
 
 ## What the current evaluation shows
 
