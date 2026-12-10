@@ -5,6 +5,7 @@ def generate_recommendation(
     decision,
     fruit_confidence=0,
     condition_confidence=None,
+    annotated_image=None,
 ):
     fruit_names = {
         "avocado": "Alpukat",
@@ -71,6 +72,19 @@ def generate_recommendation(
         "Silakan lakukan pemeriksaan manual."
     )
 
+    if condition_confidence is None:
+        discount = None
+        discount_action = "Tidak tersedia"
+    elif condition_confidence > 0.40:
+        discount = "Dibuang"
+        discount_action = "Dibuang"
+    elif condition_confidence >= 0.20:
+        discount = True
+        discount_action = "Diskon diterapkan"
+    else:
+        discount = False
+        discount_action = "Bayar penuh"
+
     return {
         "fruit": fruit_names.get(fruit, fruit),
         "condition": condition_names.get(condition, condition),
@@ -81,6 +95,9 @@ def generate_recommendation(
         "message": translated_message,
         "fruit_confidence": fruit_confidence,
         "condition_confidence": condition_confidence,
+        "diskon": discount,
+        "discount_action": discount_action,
+        "annotated_image": annotated_image,
     }
 
 
@@ -101,6 +118,10 @@ def display_result(result):
 
     print("-" * 45)
     print(f"Rekomendasi        : {result['decision']}")
+    print(f"Diskon             : {result['diskon']}")
+    print(f"Tindakan Diskon    : {result['discount_action']}")
     print(f"Keterangan         : {result['message']}")
+    if result.get("annotated_image"):
+        print(f"Gambar hasil       : {result['annotated_image']}")
 
     print("=" * 45 + "\n")

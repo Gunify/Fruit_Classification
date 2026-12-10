@@ -21,6 +21,10 @@ python main.py path\to\fruit_photo.jpg
 
 The required trained models are in `models/weights/`. The detector can select one of the three supported fruits from a scene; the classifier reports the most likely fruit. The condition models are fruit-specific. Fruit categories outside those three are not supported.
 
+Each run now saves an annotated copy at `results/predictions/<image-name>_hasil.png`. It draws a box and a label for every detected fruit, including its predicted condition and `Keyakinan Kondisi`. The terminal output reports the highest-confidence detection as the primary result.
+
+`Diskon` uses the primary result's condition confidence: above 40% it is `Dibuang`; from 20% through 40% it is `True`; below 20% it is `False` with `Bayar penuh`. If there is no condition prediction, it reports `Tidak tersedia`.
+
 Run the decision-logic checks with:
 
 ```powershell
