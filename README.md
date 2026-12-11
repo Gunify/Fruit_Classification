@@ -19,6 +19,16 @@ pip install -r requirements.txt
 python main.py path\to\fruit_photo.jpg
 ```
 
+## Desktop interface
+
+Install the dependencies above, then start the graphical application:
+
+```powershell
+python app.py
+```
+
+Use **Pilih Gambar** to load a photo or **Kamera** to take one with the default camera. Press **Hitung / Periksa** to run the models. The result panel lets you browse each detected fruit; its box is highlighted in blue, while the other fruit boxes retain their condition colors. Use the previous and next buttons to switch fruit details.
+
 The required trained models are in `models/weights/`. The detector can select one of the three supported fruits from a scene; the classifier reports the most likely fruit. The condition models are fruit-specific. Fruit categories outside those three are not supported.
 
 Each run now saves an annotated copy at `results/predictions/<image-name>_hasil.png`. It draws a box and a label for every detected fruit, including its predicted condition and `Keyakinan Kondisi`. The terminal output reports the highest-confidence detection as the primary result.
