@@ -50,8 +50,8 @@ class FruitInspectionApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title("Pemeriksaan Buah")
-        self.root.geometry("1180x760")
-        self.root.minsize(850, 590)
+        self.root.geometry("1180x820")
+        self.root.minsize(850, 700)
         self.root.configure(bg=COLORS["background"])
 
         self.image_path: Path | None = None
@@ -197,6 +197,26 @@ class FruitInspectionApp:
         )
         self.message_label.grid(row=12, column=0, sticky="nw", pady=(4, 0))
 
+        ttk.Separator(result_panel).grid(row=13, column=0, columnspan=2, sticky="ew", pady=12)
+        ttk.Label(result_panel, text="Harga Buah", style="Section.TLabel").grid(
+            row=14, column=0, columnspan=2, sticky="w", pady=(0, 8)
+        )
+        ttk.Label(result_panel, text="Masukkan harga buah (Rp)", style="Muted.TLabel").grid(
+            row=15, column=0, columnspan=2, sticky="w", pady=(0, 4)
+        )
+        self.price_var = tk.StringVar()
+        self.price_entry = ttk.Entry(result_panel, textvariable=self.price_var)
+        self.price_entry.grid(row=16, column=0, columnspan=2, sticky="ew")
+        self.price_var.trace_add("write", self._on_price_changed)
+        ttk.Label(result_panel, text="Harga setelah penilaian", style="Muted.TLabel").grid(
+            row=17, column=0, columnspan=2, sticky="w", pady=(10, 2)
+        )
+        self.calculated_price_label = ttk.Label(
+            result_panel, text="Jalankan pemeriksaan untuk melihat hasil harga.",
+            font=("Segoe UI", 11, "bold"), wraplength=330,
+        )
+        self.calculated_price_label.grid(row=18, column=0, columnspan=2, sticky="w")
+
         self.status_var = tk.StringVar(value="Siap")
         status = tk.Label(
             outer, textvariable=self.status_var, anchor="w",
@@ -224,6 +244,7 @@ class FruitInspectionApp:
         self.detections = []
         self.results = []
         self.selected_index = 0
+        self.price_var.set("")
         self.image_caption.configure(text=path.name)
         self.count_label.configure(text="Tekan Hitung / Periksa untuk menjalankan model.")
         self.position_label.configure(text="— / —")
@@ -309,6 +330,7 @@ class FruitInspectionApp:
                 if key == "condition" else COLORS["text"],
             )
         self.message_label.configure(text=result["message"])
+        self._update_calculated_price()
         self.position_label.configure(text=f"{self.selected_index + 1} / {len(self.results)}")
         self.previous_button.configure(state="normal")
         self.next_button.configure(state="normal")
@@ -327,6 +349,34 @@ class FruitInspectionApp:
         if self.results:
             self.selected_index = (self.selected_index + 1) % len(self.results)
             self._show_selected_result()
+
+    def _on_price_changed(self, *_):
+        self._update_calculated_price()
+
+    def _update_calculated_price(self):
+        if not hasattr(self, "calculated_price_label"):
+            return
+        if not self.results:
+            self.calculated_price_label.configure(
+                text="Jalankan pemeriksaan untuk melihat hasil harga."
+            )
+            return
+
+        discount = self.results[self.selected_index]["diskon"]
+        if discount == "Dibuang":
+            self.calculated_price_label.configure(text="Dibuang")
+            return
+
+        digits = "".join(character for character in self.price_var.get() if character.isdigit())
+        if not digits:
+            self.calculated_price_label.configure(text="Masukkan harga buah untuk menghitung.")
+            return
+
+        price = int(digits)
+        if discount == "50%":
+            price = (price + 1) // 2
+        formatted_price = f"Rp {price:,}".replace(",", ".")
+        self.calculated_price_label.configure(text=formatted_price)
 
     def _render_image(self):
         if self.source_image is None:

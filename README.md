@@ -86,6 +86,7 @@ Jendela **Pemeriksaan Buah** akan terbuka. Biarkan PowerShell tetap terbuka sela
 4. Tekan **Hitung / Periksa** dan tunggu sampai pemeriksaan selesai.
 5. Baca panel **Hasil Pemeriksaan** di sebelah foto. Gunakan **Berikutnya** dan **Sebelumnya** untuk berpindah di antara buah yang ditemukan. Navigasi akan berulang dari hasil terakhir ke hasil pertama.
 6. Kotak buah yang sedang dipilih ditandai **biru** pada foto. Kotak buah lainnya memiliki warna sesuai perkiraan kondisinya.
+7. Di bagian **Harga Buah**, masukkan harga awal dalam rupiah (angka saja, misalnya `25000`). Aplikasi memperbarui harga hasil untuk buah yang sedang dipilih. Saat berpindah buah, hasil harga mengikuti prediksi buah yang dipilih.
 
 Jenis berkas gambar yang didukung: .jpg, .jpeg, .png, dan .webp.
 
@@ -95,7 +96,9 @@ Jenis berkas gambar yang didukung: .jpg, .jpeg, .png, dan .webp.
 - **Kondisi Buah**: perkiraan kondisi visual, misalnya **Matang**, **Belum matang**, **Busuk**, atau **Tidak diketahui**. Kategori yang tersedia bergantung pada jenis buah.
 - **Keyakinan Jenis / Kondisi**: nilai keyakinan model dalam persen. Persentase tinggi tidak menjamin prediksi benar.
 - **Rekomendasi**: saran berdasarkan keluaran model dan aturan aplikasi; tetap periksa buah secara langsung.
-- **Diskon**: aturan aplikasi yang saat ini diterapkan berdasarkan keyakinan kondisi: di atas 40% menghasilkan **Dibuang**; 20% sampai 40% menghasilkan **True**; di bawah 20% menghasilkan **False** dan **Bayar penuh**. Ini adalah aturan aplikasi, bukan rekomendasi harga atau penilaian keamanan pangan.
+- **Diskon dan Tindakan Diskon**: kondisi selain **Busuk** menampilkan **Harga Normal**. Untuk buah **Busuk**, keyakinan jenis buah di bawah 80% memberikan diskon 50% dengan tindakan **Dijual dengan diskon**. Keyakinan jenis buah 80% atau lebih menampilkan **Dibuang**.
+- **Masukkan harga buah**: harga awal dalam rupiah. Untuk diskon 50%, harga hasil adalah setengah harga awal; untuk **Harga Normal**, harga hasil sama dengan harga awal; untuk **Dibuang**, aplikasi menampilkan **Dibuang** tanpa menghitung harga.
+- Aturan harga ini adalah aturan aplikasi, bukan rekomendasi harga atau penilaian keamanan pangan. Periksa buah secara langsung sebelum mengambil keputusan.
 - **Keterangan**: penjelasan tambahan dari sistem.
 
 Salinan foto beranotasi disimpan dalam folder **results/predictions**. Foto yang diambil dengan kamera disimpan dalam folder **results/camera**.

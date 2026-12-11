@@ -72,18 +72,21 @@ def generate_recommendation(
         "Silakan lakukan pemeriksaan manual."
     )
 
-    if condition_confidence is None:
-        discount = None
-        discount_action = "Tidak tersedia"
-    elif condition_confidence > 0.40:
-        discount = "Dibuang"
-        discount_action = "Dibuang"
-    elif condition_confidence >= 0.20:
-        discount = True
-        discount_action = "Diskon diterapkan"
+    if condition == "busuk":
+        try:
+            fruit_confidence_value = float(fruit_confidence)
+        except (TypeError, ValueError):
+            fruit_confidence_value = 0.0
+
+        if fruit_confidence_value >= 0.80:
+            discount = "Dibuang"
+            discount_action = "Dibuang"
+        else:
+            discount = "50%"
+            discount_action = "Dijual dengan diskon"
     else:
-        discount = False
-        discount_action = "Bayar penuh"
+        discount = "Harga Normal"
+        discount_action = "Harga Normal"
 
     return {
         "fruit": fruit_names.get(fruit, fruit),
