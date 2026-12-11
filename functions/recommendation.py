@@ -72,6 +72,18 @@ def generate_recommendation(
         "Silakan lakukan pemeriksaan manual."
     )
 
+    recommendation = decision_names.get(
+        decision_code,
+        "Perlu pemeriksaan manual"
+    )
+    if condition == "matang":
+        try:
+            fruit_confidence_value = float(fruit_confidence)
+        except (TypeError, ValueError):
+            fruit_confidence_value = 0.0
+        if fruit_confidence_value > 0.90:
+            recommendation = "Layak dijual, dijadikan Jus"
+
     if condition == "busuk":
         try:
             fruit_confidence_value = float(fruit_confidence)
@@ -91,10 +103,7 @@ def generate_recommendation(
     return {
         "fruit": fruit_names.get(fruit, fruit),
         "condition": condition_names.get(condition, condition),
-        "decision": decision_names.get(
-            decision_code,
-            "Perlu pemeriksaan manual"
-        ),
+        "decision": recommendation,
         "message": translated_message,
         "fruit_confidence": fruit_confidence,
         "condition_confidence": condition_confidence,

@@ -95,7 +95,7 @@ Jenis berkas gambar yang didukung: .jpg, .jpeg, .png, dan .webp.
 - **Jenis Buah**: perkiraan jenis buah oleh model.
 - **Kondisi Buah**: perkiraan kondisi visual, misalnya **Matang**, **Belum matang**, **Busuk**, atau **Tidak diketahui**. Kategori yang tersedia bergantung pada jenis buah.
 - **Keyakinan Jenis / Kondisi**: nilai keyakinan model dalam persen. Persentase tinggi tidak menjamin prediksi benar.
-- **Rekomendasi**: saran berdasarkan keluaran model dan aturan aplikasi; tetap periksa buah secara langsung.
+- **Rekomendasi**: saran berdasarkan keluaran model dan aturan aplikasi. Untuk buah **Matang** dengan Keyakinan Jenis di atas 90%, rekomendasi menjadi **Layak dijual, dijadikan Jus**; pada 90% atau lebih rendah, rekomendasi tetap **Layak dijual**. Tetap periksa buah secara langsung.
 - **Diskon dan Tindakan Diskon**: kondisi selain **Busuk** menampilkan **Harga Normal**. Untuk buah **Busuk**, keyakinan jenis buah di bawah 80% memberikan diskon 50% dengan tindakan **Dijual dengan diskon**. Keyakinan jenis buah 80% atau lebih menampilkan **Dibuang**.
 - **Masukkan harga buah**: harga awal dalam rupiah. Untuk diskon 50%, harga hasil adalah setengah harga awal; untuk **Harga Normal**, harga hasil sama dengan harga awal; untuk **Dibuang**, aplikasi menampilkan **Dibuang** tanpa menghitung harga.
 - Aturan harga ini adalah aturan aplikasi, bukan rekomendasi harga atau penilaian keamanan pangan. Periksa buah secara langsung sebelum mengambil keputusan.
