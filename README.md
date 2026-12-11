@@ -1,78 +1,170 @@
-# Fruit Classification
+# Aplikasi Pemeriksaan Buah
 
-This project identifies **orange, avocado, and watermelon** in a photo, estimates visible condition, and produces a handling recommendation. It detects a fruit region first when possible, then classifies the crop. The trained crop and full-frame model supports camera photos when the detector does not find a box.
+Aplikasi desktop ini menggunakan foto untuk mendeteksi **jeruk, alpukat, dan semangka**, lalu memperkirakan kondisi visual setiap buah. Hasil setiap buah dapat dilihat satu per satu. Aplikasi juga menampilkan kotak pada foto, keyakinan model, rekomendasi, dan informasi diskon.
 
-## Setup
+> **Catatan:** hasil hanya berdasarkan tampilan luar pada foto. Model tidak dapat memeriksa bau, tekstur, bagian dalam buah, atau kuman. Jangan gunakan hasil foto sebagai satu-satunya penentu keamanan makanan.
 
-From the project root in PowerShell:
+## Panduan menjalankan aplikasi di Windows
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+Ikuti langkah-langkah berikut secara berurutan. Python dan komponen aplikasi hanya perlu disiapkan satu kali di komputer yang sama.
 
-## Run a photo
+### 1. Pasang Python
 
-```powershell
-python main.py path\to\fruit_photo.jpg
-```
-
-## Desktop interface
-
-Install the dependencies above, then start the graphical application:
+1. Buka [python.org/downloads](https://www.python.org/downloads/) dan unduh **Python 3.11 versi Windows 64-bit**.
+2. Jalankan berkas pemasang yang diunduh.
+3. Pada jendela pemasang, centang **Add python.exe to PATH**, lalu pilih **Install Now**.
+4. Setelah selesai, buka PowerShell. Caranya: buka menu Start, ketik PowerShell, lalu pilih Windows PowerShell atau Terminal.
+5. Ketik perintah berikut dan tekan Enter:
 
 ```powershell
-python app.py
+py --version
 ```
 
-Use **Pilih Gambar** to load a photo or **Kamera** to take one with the default camera. Press **Hitung / Periksa** to run the models. The result panel lets you browse each detected fruit; its box is highlighted in blue, while the other fruit boxes retain their condition colors. Use the previous and next buttons to switch fruit details.
+Pastikan nomor versi Python muncul. Jika Windows mengatakan perintah py tidak dikenal, pasang ulang Python dan pastikan pilihan **Add python.exe to PATH** dicentang.
 
-The required trained models are in `models/weights/`. The detector can select one of the three supported fruits from a scene; the classifier reports the most likely fruit. The condition models are fruit-specific. Fruit categories outside those three are not supported.
+### 2. Unduh dan ekstrak proyek
 
-Each run now saves an annotated copy at `results/predictions/<image-name>_hasil.png`. It draws a box and a label for every detected fruit, including its predicted condition and `Keyakinan Kondisi`. The terminal output reports the highest-confidence detection as the primary result.
+1. Buka halaman [Fruit Classification di GitHub](https://github.com/Gunify/Fruit_Classification).
+2. Klik tombol hijau **Code**, lalu pilih **Download ZIP**.
+3. Setelah unduhan selesai, buka folder **Downloads** di File Explorer.
+4. Klik kanan berkas ZIP proyek, lalu pilih **Extract All... / Ekstrak Semua...**.
+5. Buka folder hasil ekstraksi. Di dalamnya seharusnya ada berkas **app.py**, **requirements.txt**, dan folder **models**.
 
-`Diskon` uses the primary result's condition confidence: above 40% it is `Dibuang`; from 20% through 40% it is `True`; below 20% it is `False` with `Bayar penuh`. If there is no condition prediction, it reports `Tidak tersedia`.
+**Periksa berkas model:** buka folder **models**, lalu **weights**. Di sana harus ada berkas model seperti **fruit_detector.pt**, **fruit_crop_model.keras**, **orange_ripeness_model.keras**, **avocado_condition_model.keras**, dan **watermelon_condition_model.keras**. Berkas model berukuran beberapa megabita. Jika berkas .keras hanya berukuran sangat kecil (misalnya beberapa byte atau kilobita), unduhan ZIP mungkin hanya berisi penunjuk Git LFS. Lihat bagian [Jika model tidak ditemukan atau tidak dapat dibuka](#jika-model-tidak-ditemukan-atau-tidak-dapat-dibuka).
 
-Run the decision-logic checks with:
+### 3. Buka PowerShell pada folder proyek
+
+Cara termudah:
+
+1. Di File Explorer, buka folder proyek hasil ekstraksi—folder yang berisi **app.py**.
+2. Klik bilah alamat di bagian atas jendela File Explorer.
+3. Ketik powershell, lalu tekan Enter. PowerShell akan terbuka langsung pada folder proyek tersebut.
+
+Pastikan lokasinya benar dengan menjalankan:
 
 ```powershell
-python -m unittest discover -s tests -v
+dir app.py
 ```
 
-## Training
+Berkas app.py seharusnya muncul. Jika tidak, ulangi langkah ini pada folder proyek yang benar.
 
-The trained models needed to run the app are included in `models/weights/`. Dataset images and training runs are intentionally excluded from GitHub to keep downloads smaller. To train or fine-tune, download and prepare the source datasets into the `dataset/processed/` layout used by the training scripts.
+### 4. Pasang komponen yang diperlukan
 
-The fine-tuning script combines full-frame orange photos with annotated fruit crops. Run it with:
+> Langkah ini memerlukan koneksi internet. Komponen dipasang di folder proyek agar tidak mengubah pemasangan Python komputer Anda.
+
+Salin dan jalankan perintah berikut **satu per satu** di PowerShell:
 
 ```powershell
-python -m training.fine_tune_fruit_model
+py -3.11 -m venv .venv
 ```
 
-The script uses the classification and orange-ripeness **training/validation** splits and the fruit-detection **train/valid** splits. It does not use the fruit-detection test split. It saves a candidate to `models/weights/fruit_model_candidate.keras`; compare its validation results before copying it to `fruit_crop_model.keras`.
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+```
 
-## Dataset attribution
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-The included trained weights were created using these datasets. Dataset files are not redistributed in this repository:
+Pemasangan TensorFlow dan komponen model mungkin perlu waktu beberapa menit dan mengunduh cukup banyak data. Biarkan PowerShell terbuka sampai proses selesai. Jika muncul pesan kesalahan, lihat bagian [Masalah umum](#masalah-umum).
 
-- [Fruit](https://universe.roboflow.com/5307/fruit-qgltj), MIT License.
-- [Fruits](https://universe.roboflow.com/new-workspace-l2zmr/fruits-ma4dr), CC BY 4.0.
-- [Orange Ripeness](https://universe.roboflow.com/rafis-workspace-9tp3d/orange-ripeness), CC BY 4.0.
-- [Avocado Detect](https://universe.roboflow.com/yo-man-engm8/avocado-detect), Public Domain.
-- [Watermelon Ripe SemiRipe UnRipe](https://universe.roboflow.com/saysayroboflow/watermelon-ripe-semiripe-unripe), CC BY 4.0.
+### 5. Jalankan aplikasi
 
-## What the current evaluation shows
+Di jendela PowerShell yang sama, jalankan:
 
-- Fruit recognition on the original held-out validation set: **100% (471 images)**.
-- Orange visual condition on the separate held-out test set: **99.6% (246 images)**.
-- Fruit type on annotated crops from the separate fruit-detection test set: **100% (52 fruit boxes)** after fine-tuning; the previous model scored **63.5%** on the same crops.
-- Orange identification on full-frame orange test photos: **98.4% (246 images)** after adding full-frame orange training examples; the previous model scored **60.6%**.
-- The object detector scored **76.0% mAP@0.5** on its 18-image test set, so it can still miss fruits or place imperfect boxes.
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
 
-These test sets are small and come from a limited number of sources. Accuracy on arbitrary phone photos may differ, especially with multiple fruits, unusual lighting, occlusion, or fruit types outside the supported classes.
+Jendela **Pemeriksaan Buah** akan terbuka. Biarkan PowerShell tetap terbuka selama aplikasi digunakan. Pada pemeriksaan pertama, pemuatan model mungkin memerlukan waktu lebih lama.
 
-## Condition and safety limits
+### 6. Periksa foto buah
 
-The condition result describes visible appearance only. A photo cannot detect internal decay, smell, texture, or pathogens. Treat uncertain results as requiring manual inspection, and do not use a visual prediction alone to decide whether food is safe.
+1. Pilih **Pilih Gambar** untuk memakai foto yang tersimpan, atau pilih **Kamera** untuk mengambil foto baru.
+2. Jika menggunakan kamera, izinkan akses kamera bila Windows menampilkan permintaan izin. Atur buah agar terlihat jelas, lalu tekan **Ambil Foto**.
+3. Pastikan foto yang tampil adalah foto yang ingin diperiksa.
+4. Tekan **Hitung / Periksa** dan tunggu sampai pemeriksaan selesai.
+5. Baca panel **Hasil Pemeriksaan** di sebelah foto. Gunakan **Berikutnya** dan **Sebelumnya** untuk berpindah di antara buah yang ditemukan. Navigasi akan berulang dari hasil terakhir ke hasil pertama.
+6. Kotak buah yang sedang dipilih ditandai **biru** pada foto. Kotak buah lainnya memiliki warna sesuai perkiraan kondisinya.
+
+Jenis berkas gambar yang didukung: .jpg, .jpeg, .png, dan .webp.
+
+### Arti hasil
+
+- **Jenis Buah**: perkiraan jenis buah oleh model.
+- **Kondisi Buah**: perkiraan kondisi visual, misalnya **Matang**, **Belum matang**, **Busuk**, atau **Tidak diketahui**. Kategori yang tersedia bergantung pada jenis buah.
+- **Keyakinan Jenis / Kondisi**: nilai keyakinan model dalam persen. Persentase tinggi tidak menjamin prediksi benar.
+- **Rekomendasi**: saran berdasarkan keluaran model dan aturan aplikasi; tetap periksa buah secara langsung.
+- **Diskon**: aturan aplikasi yang saat ini diterapkan berdasarkan keyakinan kondisi: di atas 40% menghasilkan **Dibuang**; 20% sampai 40% menghasilkan **True**; di bawah 20% menghasilkan **False** dan **Bayar penuh**. Ini adalah aturan aplikasi, bukan rekomendasi harga atau penilaian keamanan pangan.
+- **Keterangan**: penjelasan tambahan dari sistem.
+
+Salinan foto beranotasi disimpan dalam folder **results/predictions**. Foto yang diambil dengan kamera disimpan dalam folder **results/camera**.
+
+## Jika model tidak ditemukan atau tidak dapat dibuka
+
+Model .keras disimpan menggunakan Git LFS. Jika berkas model yang diekstrak berukuran sangat kecil, unduh proyek menggunakan Git LFS:
+
+1. Pasang [Git untuk Windows](https://git-scm.com/download/win).
+2. Pasang [Git LFS](https://git-lfs.com/).
+3. Buka PowerShell pada lokasi tempat proyek ingin disimpan, misalnya folder Downloads.
+4. Jalankan perintah berikut:
+
+```powershell
+git lfs install
+git clone https://github.com/Gunify/Fruit_Classification.git
+cd Fruit_Classification
+```
+
+5. Pastikan berkas model dalam models\weights berukuran beberapa megabita. Setelah itu, lanjutkan dari langkah **3. Buka PowerShell pada folder proyek** di atas.
+
+## Masalah umum
+
+### py tidak dikenal
+
+Python belum terpasang dengan benar atau belum ditambahkan ke PATH. Pasang Python 3.11 64-bit dan centang **Add python.exe to PATH** pada pemasang. Tutup lalu buka kembali PowerShell setelah pemasangan.
+
+### No module named ... atau aplikasi meminta TensorFlow/Pillow/OpenCV
+
+Pastikan PowerShell berada di folder proyek, lalu jalankan kembali:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Kamera tidak dapat dibuka
+
+Pastikan kamera tersambung dan tidak sedang dipakai aplikasi lain. Periksa izin kamera di **Settings / Pengaturan > Privacy & security / Privasi & keamanan > Camera / Kamera** pada Windows. Anda juga dapat memakai **Pilih Gambar**.
+
+### Aplikasi berjalan lambat
+
+Pemeriksaan menggunakan model pembelajaran mesin dan mungkin memerlukan waktu, terutama pada komputer tanpa kartu grafis yang mendukung. Tunggu sampai pemeriksaan selesai dan jangan menekan tombol pemeriksaan berulang kali.
+
+## Memeriksa foto dari baris perintah (opsional)
+
+Jika ingin memeriksa satu foto tanpa jendela GUI, jalankan perintah berikut dari folder proyek. Ganti alamat contoh dengan lokasi foto Anda:
+
+```powershell
+.\.venv\Scripts\python.exe main.py "C:\Users\Nama\Pictures\foto-buah.jpg"
+```
+
+## Untuk pengembang
+
+Pemeriksaan logika keputusan yang tersedia dapat dijalankan dengan:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Data gambar pelatihan tidak disertakan di repositori. Jangan mengunduh dataset atau menjalankan skrip pelatihan jika hanya ingin memakai aplikasi. Bobot model yang disertakan dibuat menggunakan dataset berikut; dataset tidak didistribusikan ulang oleh repositori ini:
+
+- [Fruit](https://universe.roboflow.com/5307/fruit-qgltj), lisensi MIT.
+- [Fruits](https://universe.roboflow.com/new-workspace-l2zmr/fruits-ma4dr), lisensi CC BY 4.0.
+- [Orange Ripeness](https://universe.roboflow.com/rafis-workspace-9tp3d/orange-ripeness), lisensi CC BY 4.0.
+- [Avocado Detect](https://universe.roboflow.com/yo-man-engm8/avocado-detect), domain publik.
+- [Watermelon Ripe SemiRipe UnRipe](https://universe.roboflow.com/saysayroboflow/watermelon-ripe-semiripe-unripe), lisensi CC BY 4.0.
+
+## Catatan evaluasi model
+
+Pada evaluasi yang tercatat di proyek: pengenalan buah pada 471 gambar validasi memperoleh 100%; klasifikasi kondisi visual jeruk pada 246 gambar uji memperoleh 99,6%; identifikasi jenis buah pada 52 kotak buah beranotasi memperoleh 100% setelah fine-tuning; identifikasi jeruk pada 246 foto jeruk penuh memperoleh 98,4%. Detektor objek memperoleh mAP@0.5 sebesar 76,0% pada set uji 18 gambar, sehingga masih dapat melewatkan buah atau membuat kotak yang kurang tepat.
+
+Set evaluasi relatif kecil dan berasal dari sumber terbatas. Akurasi pada foto ponsel sehari-hari dapat berbeda, khususnya bila ada beberapa buah, pencahayaan yang tidak biasa, buah tertutup sebagian, atau jenis buah yang tidak didukung.
